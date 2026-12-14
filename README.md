@@ -201,7 +201,7 @@ Requirements: Android Studio (or the Android SDK) and any JDK 17 or newer to sta
 
 The release APK is written to `app/build/outputs/apk/github/release/app-github-release.apk`.
 
-There are two builds of Portal. The **GitHub** build (the one on the releases page) updates itself and installs extensions from the catalog, with the weather extension built in. The **Google Play** build does neither, because Google Play doesn't allow it: Play updates Portal, and extensions, the weather one included, come from Google Play. Everything else is the same.
+There are two builds of Portal. The **GitHub** build (the one on the releases page) updates itself and installs extensions from the catalog, with the weather extension built in. The **Google Play** build does neither, because Google Play doesn't allow it: Play updates Portal, and extensions, the weather one included, come from Google Play ([Portal TV Weather](https://play.google.com/store/apps/details?id=net.getportaltv.weather)). Everything else is the same.
 
 ### Local configuration
 
