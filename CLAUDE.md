@@ -58,6 +58,8 @@ Testing on the real TV (`192.168.10.11:5555`): `adb connect` first; if it says "
 
 ## Publishing to Google Play
 
+Portal is live on Google Play (as of 2026-12-14): https://play.google.com/store/apps/details?id=com.portal.tv. The website and README link to it.
+
 Ask before running a workflow or signing. Both apps are signed with Portal's release key, and Play App Signing must use that same key for both, or Play re-signs them with new keys: Play-installed copies then can't update the GitHub builds already on TVs, and Portal stops trusting the weather extension as its own. Both apps are set up this way now (App integrity shows app signing key `53:62:C8…51:CA` for both).
 
 - Play generates its own key unless told otherwise. It can be changed only until a release reaches open testing or production: App integrity → Change app signing key → "Export and upload a key from Java keystore" with Google's PEPK tool (keystore `~/.portal-signing/portal-release.jks`, alias `portal`) for Portal, then "Use the same app signing key as another app" (Portal) for the weather extension.

@@ -29,7 +29,8 @@
   "url": "https://getportaltv.net/",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Android TV, Google TV (Android 14 or newer)",
-  "downloadUrl": "https://github.com/plecos/portaltv/releases/latest",
+  "downloadUrl": "https://play.google.com/store/apps/details?id=com.portal.tv",
+  "installUrl": "https://github.com/plecos/portaltv/releases/latest",
   "license": "https://polyformproject.org/licenses/noncommercial/1.0.0/",
   "image": "https://getportaltv.net/img/social.png",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -249,7 +250,7 @@
       "name": "Does Portal show ads or track me?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Portal has no ads, no analytics and no account of its own. Your profiles, settings and watch history stay on the TV. It contacts a service only for features you use, such as weather, video downloads, or an AI server you set up. It also asks GitHub once a day whether a newer version is out, which you can turn off."
+        "text": "No. Portal has no ads, no analytics and no account of its own. Your profiles, settings and watch history stay on the TV. It contacts a service only for features you use, such as weather, video downloads, or an AI server you set up. The GitHub version also asks GitHub once a day whether a newer version is out, which you can turn off; the Google Play version doesn't, because Play updates it."
       }
     },
     {
@@ -257,7 +258,7 @@
       "name": "How do I install Portal?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Download the APK from the latest GitHub release and install it on the TV with adb from a computer, or with a file manager app on the TV. Open Portal, and its first-run setup walks you through making it your home screen. There is also a one-step install script for macOS, Linux and Windows. After that, Portal can update itself from Settings, System, Updates."
+        "text": "Install it from Google Play on the TV, and Play keeps it up to date. Or download the APK from the latest GitHub release and install it with adb from a computer, or with a file manager app on the TV; there is also a one-step install script for macOS, Linux and Windows, and that build can update itself from Settings, System, Updates. Either way, open Portal and its first-run setup walks you through making it your home screen."
       }
     },
     {
@@ -308,8 +309,8 @@
     <div class="panel">
       <h1>A quieter home screen for your TV</h1>
       <p>Portal replaces the stock launcher on Android TV and Google TV with live video backgrounds, your apps, the weather, and a profile for everyone in the house.</p>
-      <a class="select" href="https://github.com/plecos/portaltv/releases/latest">Download the latest release</a>
-      <p class="fine">Free for personal use, on Android 14 or newer. No ads, no tracking and no account.</p>
+      <a class="select" href="https://play.google.com/store/apps/details?id=com.portal.tv">Get it on Google Play</a>
+      <p class="fine">Free for personal use, on Android 14 or newer. No ads, no tracking and no account. <a href="https://github.com/plecos/portaltv/releases/latest">Or download the APK from GitHub.</a></p>
     </div>
   </section>
 
@@ -389,7 +390,7 @@
         <p><strong>No ads.</strong> No sponsored rows, no promoted apps, no banners. Not now, not later.</p>
         <p><strong>No tracking.</strong> There are no analytics and no Portal account.</p>
         <p><strong>Your data stays on the TV.</strong> Profiles, settings and watch history are saved on the device, and API keys are stored encrypted.</p>
-        <p><strong>You choose what it talks to.</strong> Portal reaches out only for features you use, such as weather (through Portal TV Weather, made by Portal, which asks Open-Meteo and the US National Weather Service about a place rounded to about 1 km; to find that place it looks up your connection's address on a free lookup service, or looks up a ZIP code you type on Zippopotam.us), video downloads, or the AI server you set up. It also asks GitHub once a day whether a new version is out; you can turn that off.</p>
+        <p><strong>You choose what it talks to.</strong> Portal reaches out only for features you use, such as weather (through Portal TV Weather, made by Portal, which asks Open-Meteo and the US National Weather Service about a place rounded to about 1 km; to find that place it looks up your connection's address on a free lookup service, or looks up a ZIP code you type on Zippopotam.us), video downloads, or the AI server you set up. The GitHub version also asks GitHub once a day whether a new version is out (you can turn that off); the Google Play version doesn't, because Play updates it.</p>
         <p>Extensions made by other people are not covered by this promise. If you add one, Portal shows who made it and what it asks for, and nothing is turned on until you allow it.</p>
         <p><strong>Read the code.</strong> The whole app is on <a href="https://github.com/plecos/portaltv">GitHub</a>.</p>
       </div>
@@ -398,10 +399,9 @@
 
   <section class="install" id="install" aria-labelledby="install-h">
     <h2 id="install-h">Install it</h2>
-    <p class="sub">Portal needs Android 14 or newer on an Android TV or Google TV. It installs like any app you load yourself.</p>
+    <p class="sub">Portal needs Android 14 or newer on an Android TV or Google TV. Get it from Google Play, or load the APK yourself.</p>
     <ol class="steps">
-      <li><strong>Get the APK</strong><span>Download <code>portal-*-release.apk</code> from the <a href="https://github.com/plecos/portaltv/releases/latest">latest release</a>.</span></li>
-      <li><strong>Put it on the TV</strong><span>Install it with <code>adb</code> from a computer, or with a file manager app on the TV.</span></li>
+      <li><strong>Get it</strong><span>Install Portal from <a href="https://play.google.com/store/apps/details?id=com.portal.tv">Google Play</a> on the TV. Or download <code>portal-*-release.apk</code> from the <a href="https://github.com/plecos/portaltv/releases/latest">latest release</a> and install it with <code>adb</code> from a computer, or with a file manager app on the TV.</span></li>
       <li><strong>Open Portal</strong><span>The first-run setup walks you through making Portal your home screen, right from the TV.</span></li>
     </ol>
     <p class="script">Prefer a script? The <a href="https://github.com/plecos/portaltv#quick-install">install guide</a> has a one-step script for macOS, Linux and Windows, plus the manual steps, and how to put your TV's own home screen back.</p>
@@ -424,11 +424,11 @@
     </details>
     <details>
       <summary>Does Portal show ads or track me?</summary>
-      <p>No. Portal has no ads, no analytics and no account of its own. Your profiles, settings and watch history stay on the TV. It contacts a service only for features you use, such as weather, video downloads, or an AI server you set up. It also asks GitHub once a day whether a newer version is out, which you can turn off.</p>
+      <p>No. Portal has no ads, no analytics and no account of its own. Your profiles, settings and watch history stay on the TV. It contacts a service only for features you use, such as weather, video downloads, or an AI server you set up. The GitHub version also asks GitHub once a day whether a newer version is out, which you can turn off; the Google Play version doesn't, because Play updates it.</p>
     </details>
     <details>
       <summary>How do I install Portal?</summary>
-      <p>Download the APK from the latest GitHub release and install it on the TV with adb from a computer, or with a file manager app on the TV. Open Portal, and its first-run setup walks you through making it your home screen. There is also a one-step install script for macOS, Linux and Windows. After that, Portal can update itself from Settings, System, Updates.</p>
+      <p>Install it from Google Play on the TV, and Play keeps it up to date. Or download the APK from the latest GitHub release and install it with adb from a computer, or with a file manager app on the TV; there is also a one-step install script for macOS, Linux and Windows, and that build can update itself from Settings, System, Updates. Either way, open Portal and its first-run setup walks you through making it your home screen.</p>
     </details>
     <details>
       <summary>How do I go back to my TV's own home screen?</summary>

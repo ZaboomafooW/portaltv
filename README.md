@@ -1,5 +1,6 @@
 # Portal
 
+[![Get it on Google Play](https://img.shields.io/badge/Google%20Play-get%20it-34A853?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.portal.tv)
 [![Release](https://img.shields.io/github/v/release/plecos/portaltv?label=release)](https://github.com/plecos/portaltv/releases/latest)
 [![Release build](https://img.shields.io/github/actions/workflow/status/plecos/portaltv/release.yml?label=build)](https://github.com/plecos/portaltv/actions/workflows/release.yml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/plecos/portaltv/ci.yml?label=tests)](https://github.com/plecos/portaltv/actions/workflows/ci.yml)
@@ -17,6 +18,8 @@ Android 14 or newer (`minSdk 34`). Package `com.portal.tv`. Website: [getportalt
 > **Source-available, not open source.** Portal is free for personal and other noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use needs a separate license: write to license@getportaltv.net. If you share it, modified or not, keep the notices in [NOTICE](NOTICE). See also [CONTRIBUTING](CONTRIBUTING.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Quick install
+
+**Easiest: [get Portal on Google Play](https://play.google.com/store/apps/details?id=com.portal.tv)** and install it on the TV like any app; Play keeps it updated. (The Play build doesn't self-update or install extensions from the catalog; see [Build](#build).) The rest of this section is for the GitHub build: a release APK you load yourself.
 
 You need `adb` (part of the Android SDK platform-tools) and a way to reach your TV. Turn on Developer options on the TV (Settings, Device Preferences, About, press Build several times), then enable USB debugging and network debugging.
 
