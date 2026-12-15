@@ -1,7 +1,7 @@
 {
-  "serial": 8,
-  "updated": "2026-12-06",
-  "expires": "2027-06-04",
+  "serial": 9,
+  "updated": "2026-12-15",
+  "expires": "2027-06-13",
   "format": 1,
   "extensions": [
     {
@@ -64,6 +64,14 @@
           "apk": "https://github.com/plecos/portaltv/releases/download/weather-v2.1.200/portal-weather-2.1.200.apk",
           "sha256": "1bd0d03a269297686eb8f7e6d4117399f09a14562032f79fcf00d37ccc5bb790",
           "size": 8418886,
+          "contract": 1
+        },
+        {
+          "version_code": 376,
+          "version_name": "2.2.255",
+          "apk": "https://github.com/plecos/portaltv/releases/download/weather-v2.2.255/portal-weather-2.2.255.apk",
+          "sha256": "31ebe27c681e7d13e2c3ad57cd7e8555d772fc0bf73b5bbee85fd3a7d7a96da4",
+          "size": 8484035,
           "contract": 1
         }
       ]
