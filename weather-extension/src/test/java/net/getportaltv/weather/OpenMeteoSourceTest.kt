@@ -58,6 +58,15 @@ class OpenMeteoSourceTest {
     }
 
     @Test
+    fun parse_givesEachDayItsHourlyTemperaturesOrNullIfTheDayIsIncomplete() {
+        val r = OpenMeteoSource.parse(sample(), null)
+        assertEquals((0 until 24).map { 10.0 + it }, r.days[0].hourlyC)
+        assertEquals((24 until 48).map { 10.0 + it }, r.days[1].hourlyC)
+        // The sample has no hours at all for the third day.
+        assertEquals(null, r.days[2].hourlyC)
+    }
+
+    @Test
     fun parse_marksNightWhenIsDayIsZero() {
         assertFalse(OpenMeteoSource.parse(sample(isDay = 0), null).isDay)
     }

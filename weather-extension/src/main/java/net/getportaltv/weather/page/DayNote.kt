@@ -4,7 +4,7 @@ import com.portal.tv.weather.WeatherDay
 import java.util.Locale
 
 /**
- * What the 7-day forecast says about a day beyond its icon, in short human sentences. Free of
+ * What the 10-day forecast says about a day beyond its icon, in short human sentences. Free of
  * Android types so it can be unit tested.
  */
 object DayNote {
