@@ -19,7 +19,7 @@ internal class OpenMeteoSource(private val base: String = DEFAULT_BASE) {
                 "&hourly=temperature_2m,weather_code,is_day,precipitation_probability,precipitation,uv_index,visibility" +
                 "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max," +
                 "sunrise,sunset,uv_index_max,precipitation_sum,wind_speed_10m_max,snowfall_sum" +
-                "&timezone=auto&forecast_days=7"
+                "&timezone=auto&forecast_days=10"
             val response = Http.get(url)
             val body = response.body.takeIf { response.ok } ?: return Fetched.Failed(response.failure ?: "Weather error")
             Fetched.Ok(parse(JSONObject(body), place.city).copy(aqi = airQuality(place)))
@@ -128,6 +128,19 @@ internal class OpenMeteoSource(private val base: String = DEFAULT_BASE) {
             return counts.entries.maxWithOrNull(compareBy({ it.value }, { it.key }))?.key
         }
 
+        /** The temperature of each hour of [date], in order, or null if the day is incomplete. */
+        private fun dayTemps(times: org.json.JSONArray, temps: org.json.JSONArray?, date: String): List<Double>? {
+            if (temps == null) return null
+            val out = ArrayList<Double>(24)
+            for (i in 0 until times.length()) {
+                if (!times.getString(i).startsWith(date)) continue
+                val t = temps.optDouble(i, Double.NaN)
+                if (t.isNaN()) return null
+                out.add(t)
+            }
+            return out.takeIf { it.size in 23..25 }
+        }
+
         internal fun parse(root: JSONObject, city: String?): WeatherReport {
             val cur = root.getJSONObject("current")
             val hourly = root.getJSONObject("hourly")
@@ -173,7 +186,8 @@ internal class OpenMeteoSource(private val base: String = DEFAULT_BASE) {
                         hourly.optJSONArray("precipitation")),
                     snowHours = snowHours(times, hourly.optJSONArray("weather_code"), dates.getString(i)),
                     skyCode = skyCode(times, hourly.optJSONArray("weather_code"), dates.getString(i),
-                        daily.optJSONArray("sunrise")?.optString(i), daily.optJSONArray("sunset")?.optString(i))
+                        daily.optJSONArray("sunrise")?.optString(i), daily.optJSONArray("sunset")?.optString(i)),
+                    hourlyC = dayTemps(times, hourly.optJSONArray("temperature_2m"), dates.getString(i))
                 )
             }
 

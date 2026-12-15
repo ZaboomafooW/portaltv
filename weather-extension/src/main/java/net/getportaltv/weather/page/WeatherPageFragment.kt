@@ -31,7 +31,7 @@ import java.util.Locale
 
 /**
  * Weather page, opened from the time and weather panel on the home screen:
- * current conditions, the next 12 hours, a 7-day forecast, details such as UV and air quality,
+ * current conditions, the next 12 hours, a 10-day forecast, details such as UV and air quality,
  * and the moon. It sits on a weather video, or a drawn scene when there is no video. Units follow
  * the profile's weather setting. Back returns to the home screen.
  */
@@ -156,7 +156,7 @@ class WeatherPageFragment : Fragment() {
                     ?: DayNote.of(it, metric)
                     ?: "No rain or snow expected today"
             view.findViewById<TempRangeView>(R.id.weather_range_bar)
-                .set(it.lowC, it.highC, r.tempC, temp(it.lowC), temp(it.highC))
+                .set(it.hourlyC, dayFraction(r.utcOffsetSeconds), it.lowC, it.highC, r.tempC, temp(it.lowC), temp(it.highC))
         }
 
         val hourly = view.findViewById<LinearLayout>(R.id.weather_hourly)
@@ -498,6 +498,12 @@ class WeatherPageFragment : Fragment() {
     }
 
     // ---------- Formatting ----------
+
+    /** How far through the day it is at the place now, 0 at local midnight to 1 at the next. */
+    private fun dayFraction(utcOffsetSeconds: Int): Double {
+        val t = java.time.OffsetDateTime.now(ZoneOffset.ofTotalSeconds(utcOffsetSeconds)).toLocalTime()
+        return t.toSecondOfDay() / 86400.0
+    }
 
     private fun temp(c: Double): String =
         if (metric) "${Math.round(c)}°" else "${Math.round(c * 9.0 / 5.0 + 32.0)}°"

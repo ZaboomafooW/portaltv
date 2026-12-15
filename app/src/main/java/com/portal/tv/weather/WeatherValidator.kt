@@ -15,6 +15,8 @@ object WeatherValidator {
 
     const val MAX_HOURS = 48
     const val MAX_DAYS = 16
+    /** Most temperatures a day's curve may carry: 24, or 23 or 25 on a clock-change day. */
+    const val MAX_DAY_TEMPS = 25
     const val MAX_ALERTS = 20
     /** Most alerts from one source that may cover an app at once. */
     const val MAX_INTERRUPTING = 3
@@ -54,6 +56,7 @@ object WeatherValidator {
             if (d.snowCm?.let { !between(it, 0.0, 1000.0) } == true) return null
             if (d.rainPeakHour?.let { it !in 0..23 } == true) return null
             if (d.wetHours?.let { it !in 0..0xFFFFFF } == true || d.snowHours?.let { it !in 0..0xFFFFFF } == true || d.skyCode?.let { it !in 0..99 } == true) return null
+            if (d.hourlyC?.let { it.size > MAX_DAY_TEMPS || !it.all(::temp) } == true) return null
             d.copy(sunrise = d.sunrise?.takeIf { LOCAL_TIME.matches(it) }, sunset = d.sunset?.takeIf { LOCAL_TIME.matches(it) })
         }
         return r.copy(city = place.city, latitude = place.lat, longitude = place.lon, days = days)

@@ -36,6 +36,7 @@ object WeatherJson {
                 .put("uv_max", d.uvMax).put("precip_mm", d.precipMm).put("wind_max_kmh", d.windMaxKmh)
                 .put("snow_cm", d.snowCm).put("rain_hour", d.rainPeakHour)
                 .put("wet_hours", d.wetHours).put("snow_hours", d.snowHours).put("sky_code", d.skyCode)
+                .put("hourly_c", d.hourlyC?.let { JSONArray(it) })
         }))
         .toString()
 
@@ -65,7 +66,8 @@ object WeatherJson {
                     sunrise = d.text("sunrise"), sunset = d.text("sunset"), uvMax = d.number("uv_max"),
                     precipMm = d.number("precip_mm"), windMaxKmh = d.number("wind_max_kmh"), snowCm = d.number("snow_cm"),
                     rainPeakHour = d.number("rain_hour")?.toInt(),
-                    wetHours = d.number("wet_hours")?.toInt(), snowHours = d.number("snow_hours")?.toInt(), skyCode = d.number("sky_code")?.toInt()
+                    wetHours = d.number("wet_hours")?.toInt(), snowHours = d.number("snow_hours")?.toInt(), skyCode = d.number("sky_code")?.toInt(),
+                    hourlyC = d.optJSONArray("hourly_c")?.let { a -> (0 until a.length()).map { a.optDouble(it, Double.NaN) } }
                 )
             },
             latitude = o.optDouble("lat", 0.0), longitude = o.optDouble("lon", 0.0),

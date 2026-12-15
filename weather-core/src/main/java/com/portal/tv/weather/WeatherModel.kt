@@ -51,7 +51,9 @@ data class WeatherDay(
     /** Of those hours, the ones when it is snow, not rain, in the same bit layout as [wetHours]; null if the source can't say. */
     val snowHours: Int? = null,
     /** The weather code that best describes the day's sky between the showers (the most common daytime code that isn't wet), if known. */
-    val skyCode: Int? = null
+    val skyCode: Int? = null,
+    /** The temperature each hour of the day, local midnight first (normally 24 values, °C), for drawing the day's curve; null if the source can't say. */
+    val hourlyC: List<Double>? = null
 )
 
 data class WeatherReport(
