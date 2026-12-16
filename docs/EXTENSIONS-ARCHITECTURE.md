@@ -413,6 +413,9 @@ sequenceDiagram
   kept and tried again the next time the home screen opens.
 - **Lifecycle.** The extension is stopped whenever the home screen is not showing (another app, the screen saver, the intro) and
   started again when it returns, so it costs nothing in the background.
+- **Remote keys.** An extension that declared `screenSaverKeys="true"` is sent `MSG_KEY` for up, down, left and right
+  (`BackgroundProtocol.forwards`) while its picture is the screen saver. Every other key ends the screen saver, so there is always a
+  way out.
 - **`BackgroundChoice.resolve`** is a small pure function: kid without parent permission, no extension chosen, capability not
   granted, or no bindable service each give Portal's own background, with a reason.
 - **Screen saver reuse.** `ScreensaverView` creates the same `ExtensionBackgroundView` with `followsProfile = false`. The screen

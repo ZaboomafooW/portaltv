@@ -65,10 +65,11 @@ class BackgroundManifestTest {
     }
 
     @Test
-    fun onlyLeftAndRightAreEverForwarded() {
-        assertTrue(BackgroundProtocol.forwards(21) && BackgroundProtocol.forwards(22))
-        // up, down, select, back, home, power, menu, play/pause, a letter: all of them still wake the TV.
-        for (k in listOf(19, 20, 23, 4, 3, 26, 82, 85, 29)) assertTrue("key $k", !BackgroundProtocol.forwards(k))
+    fun onlyTheDirectionKeysAreEverForwarded() {
+        // up, down, left, right.
+        for (k in listOf(19, 20, 21, 22)) assertTrue("key $k", BackgroundProtocol.forwards(k))
+        // select, back, home, power, menu, play/pause, a letter: all of them still wake the TV.
+        for (k in listOf(23, 4, 3, 26, 82, 85, 29)) assertTrue("key $k", !BackgroundProtocol.forwards(k))
     }
 
     @Test

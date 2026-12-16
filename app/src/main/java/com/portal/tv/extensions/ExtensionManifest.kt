@@ -90,7 +90,7 @@ data class ExtensionManifest(
     val backgroundService: String? = null,
     /** A drawable in its own app that stands for it, or 0 to use the app's icon. */
     val iconRes: Int = 0,
-    /** Whether its background asked to be sent left and right presses while it is the screen saver (`screenSaverKeys="true"`). */
+    /** Whether its background asked to be sent the remote's direction presses while it is the screen saver (`screenSaverKeys="true"`). */
     val backgroundKeys: Boolean = false,
     /** Full class name of the service Portal asks for the weather and alerts, if it offers to be a weather source. */
     val weatherService: String? = null,
