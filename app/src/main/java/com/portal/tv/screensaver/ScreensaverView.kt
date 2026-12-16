@@ -96,6 +96,8 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
     private var shader: ShaderBackgroundView? = null
     /** The extension's picture, when the screen saver is one an extension draws. */
     private var extensionView: com.portal.tv.ui.ExtensionBackgroundView? = null
+    /** The extension's picture has a clock of its own, so Portal's time and weather are left out. */
+    private var extensionHasClock = false
 
     private val tick = object : Runnable {
         override fun run() {
@@ -220,7 +222,10 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
     private fun startExtension(packageName: String) {
         val scope = scope ?: return
         val bg = com.portal.tv.ui.ExtensionBackgroundView(context, followsProfile = false)
-        bg.onReady = { if (!blackout) fade.animate().alpha(0f).setDuration(FADE_MS).start() }
+        bg.onReady = {
+            showOwnClock(!bg.hasOwnClock)
+            if (!blackout) fade.animate().alpha(0f).setDuration(FADE_MS).start()
+        }
         bg.onFailed = { reason ->
             android.util.Log.w("Portal", "Extension screen saver $packageName not used: $reason")
             stopExtension()
@@ -245,6 +250,18 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
             removeView(it)
         }
         extensionView = null
+        if (extensionHasClock) showOwnClock(true)
+    }
+
+    /**
+     * Shows or leaves out Portal's time and weather; an extension that draws its own clock takes their place. Weather alerts and
+     * birthday greetings are not part of that: they still show.
+     */
+    private fun showOwnClock(show: Boolean) {
+        extensionHasClock = !show
+        timeText.visibility = if (show) View.VISIBLE else View.GONE
+        if (!show) weatherRow.visibility = View.GONE
+        else WeatherRepository.cached(context)?.report?.takeIf { clockMode != ScreensaverSettings.CLOCK_OFF }?.let { bindWeather(it) }
     }
 
     private fun startShader() {
@@ -562,7 +579,7 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
         weatherIcon.removeAllViews()
         weatherIcon.addView(WeatherIcons.layered(context, scaledIconDp, r.code, r.isDay))
         weatherText.text = "$temp  ·  ${WeatherIcons.describe(r.code)}"
-        weatherRow.visibility = if (ScreensaverSettings.showWeather(context)) View.VISIBLE else View.GONE
+        weatherRow.visibility = if (ScreensaverSettings.showWeather(context) && !extensionHasClock) View.VISIBLE else View.GONE
     }
 
     private fun showGreeting() {
