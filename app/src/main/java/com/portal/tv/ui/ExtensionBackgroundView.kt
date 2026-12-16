@@ -42,6 +42,10 @@ class ExtensionBackgroundView(context: Context, private val followsProfile: Bool
     /** Whether the extension asked for direction presses (and Portal found it still allowed to draw). */
     private var acceptsKeys = false
 
+    /** Whether the picture showing has a clock of its own, so the screen saver should leave out Portal's. */
+    var hasOwnClock = false
+        private set
+
     /** Runs when the first picture from the extension is showing. */
     var onReady: (() -> Unit)? = null
     /** Runs, once per [start], when the extension can't be used. */
@@ -110,6 +114,7 @@ class ExtensionBackgroundView(context: Context, private val followsProfile: Bool
                 val pkg = msg.data?.getParcelable(BackgroundProtocol.KEY_PACKAGE, SurfaceControlViewHost.SurfacePackage::class.java)
                     ?: return fail("It sent nothing to show.")
                 shown = pkg
+                hasOwnClock = !followsProfile && msg.data.getBoolean(BackgroundProtocol.KEY_OWN_CLOCK, false)
                 surface.setChildSurfacePackage(pkg)
                 surface.visibility = View.VISIBLE
                 handler.removeCallbacks(timeout)
@@ -124,6 +129,8 @@ class ExtensionBackgroundView(context: Context, private val followsProfile: Bool
                 putBinder(BackgroundProtocol.KEY_HOST_TOKEN, surface.hostToken)
                 putInt(BackgroundProtocol.KEY_DISPLAY_ID, display?.displayId ?: 0)
                 putInt(BackgroundProtocol.KEY_MAX_FPS, BackgroundProtocol.MAX_FPS)
+                // The screen saver is the one that doesn't follow the profile.
+                putBoolean(BackgroundProtocol.KEY_SCREEN_SAVER, !followsProfile)
             }
         }
         runCatching { messenger.send(message) }.onFailure { fail("Portal couldn't reach it.") }
@@ -154,6 +161,7 @@ class ExtensionBackgroundView(context: Context, private val followsProfile: Bool
         runCatching { service?.send(Message.obtain(null, BackgroundProtocol.MSG_STOP)) }
         service = null
         acceptsKeys = false
+        hasOwnClock = false
         connection?.let { runCatching { context.unbindService(it) } }
         connection = null
         shown?.let { runCatching { it.release() } }

@@ -5,9 +5,9 @@ object BackgroundProtocol {
     /** The action Portal binds with; the extension's service answers on a Messenger. */
     const val ACTION = "net.getportaltv.BACKGROUND"
 
-    /** Portal to the extension: draw. [KEY_WIDTH], [KEY_HEIGHT], [KEY_HOST_TOKEN], [KEY_DISPLAY_ID], [KEY_MAX_FPS]. `replyTo` is set. */
+    /** Portal to the extension: draw. [KEY_WIDTH], [KEY_HEIGHT], [KEY_HOST_TOKEN], [KEY_DISPLAY_ID], [KEY_MAX_FPS], [KEY_SCREEN_SAVER]. `replyTo` is set. */
     const val MSG_START = 1
-    /** Extension to Portal: ready. Carries [KEY_PACKAGE], the picture to show. */
+    /** Extension to Portal: ready. Carries [KEY_PACKAGE], the picture to show, and may carry [KEY_OWN_CLOCK]. */
     const val MSG_READY = 2
     /** Portal to the extension: stop and let go of everything. */
     const val MSG_STOP = 3
@@ -24,6 +24,13 @@ object BackgroundProtocol {
     const val KEY_DISPLAY_ID = "display_id"
     const val KEY_MAX_FPS = "max_fps"
     const val KEY_PACKAGE = "surface_package"
+    /** In [MSG_START]: true when the picture is for the screen saver, false for the home screen. */
+    const val KEY_SCREEN_SAVER = "screen_saver"
+    /**
+     * In [MSG_READY]: true when the picture shows the time itself (or the person chose, in the extension, to show none), so the
+     * screen saver leaves out its own time and weather. Alerts and greetings still show.
+     */
+    const val KEY_OWN_CLOCK = "own_clock"
     /** An Android key code (see [android.view.KeyEvent]). */
     const val KEY_CODE = "key_code"
 

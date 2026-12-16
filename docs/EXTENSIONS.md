@@ -372,9 +372,13 @@ and Video, set per profile). You draw in your own process and Portal shows the r
 
 1. Declare `<background service=".BackgroundService"/>` and export that service (`android:exported="true"`). Portal binds it
    with the action `net.getportaltv.BACKGROUND`, and you answer on a `Messenger`.
-2. Portal sends `MSG_START` (1) with `width`, `height`, `host_token` (a binder), `display_id` and `max_fps` in the message data,
+2. Portal sends `MSG_START` (1) with `width`, `height`, `host_token` (a binder), `display_id`, `max_fps` and `screen_saver` (true when the picture is for the screen saver) in the message data,
    and its reply `Messenger` in `replyTo`. Make a `SurfaceControlViewHost(context, display, hostToken)`, call `setView(view, width,
    height)`, and reply with `MSG_READY` (2) whose data holds `surface_package` (the host's `surfacePackage`).
+   To show your own clock in the screen saver, also put `own_clock` = true in `MSG_READY`: Portal then leaves out its own time
+   and weather over your picture (weather alerts and birthday greetings still show). Send it only when `screen_saver` was true,
+   draw the clock yourself, and keep it moving so it can't burn into the screen. An older Portal sends no `screen_saver` and
+   ignores `own_clock`, so it never ends up with two clocks.
 3. When you get `MSG_STOP` (3), or Portal unbinds, `release()` the host and stop drawing.
 4. Optional: with `screenSaverKeys="true"` on `<background>`, you are sent `MSG_KEY` (4) with `key_code` (an Android key code) when
    the person presses **up, down, left or right** on the remote while you are the screen saver, instead of that press waking the TV (for
