@@ -5,7 +5,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'scripts/render-extensions.py', '.github/workflows/pages.yml']
   workflow_dispatch:   # the Run workflow button
 
 permissions:
@@ -18,13 +18,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # Building and deploying are separate jobs because deploy-pages can look for the artifact before GitHub lists it
+  # (actions/deploy-pages#451). If that happens, "Re-run failed jobs" repeats only the deploy, so no second
+  # artifact is uploaded (two of them fail the run too).
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+
+      # The extension list as HTML, for crawlers that run no scripts.
+      - run: python3 scripts/render-extensions.py
 
       - uses: actions/configure-pages@v6
 
@@ -32,5 +35,12 @@ jobs:
         with:
           path: site
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5

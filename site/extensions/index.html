@@ -3,11 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portal extensions</title>
+<title>Portal TV extensions for Google TV and Android TV</title>
 <meta name="description" content="Extensions are apps that add tiles, buttons, backgrounds, reminders and the weather to Portal, most made by other people. Browse the list here, or on your TV under Settings, Extensions.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120d0a">
 <link rel="canonical" href="https://getportaltv.net/extensions/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Portal TV">
+<meta property="og:title" content="Portal TV extensions for Google TV and Android TV">
+<meta property="og:description" content="Extensions are apps that add tiles, buttons, backgrounds, reminders and the weather to Portal, most made by other people. Browse the list here, or on your TV under Settings, Extensions.">
+<meta property="og:url" content="https://getportaltv.net/extensions/">
+<meta property="og:image" content="https://getportaltv.net/img/social.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="../img/favicon.png">
 <style>
   /* Same type and colours as the home page: Inter, self-hosted, and the warm dark of a room with the TV on. */
@@ -80,7 +87,7 @@
   <h2>Listed extensions</h2>
   <input id="q" type="search" placeholder="Search by name, description or tag" aria-label="Search extensions">
   <div id="status">Loading the list…</div>
-  <div id="list"></div>
+  <div id="list"><!-- extensions --></div>
 
   <h2>Add yours</h2>
   <p class="lead">Write an extension in any language: it is an ordinary Android TV app with a small manifest. Start with the <a href="https://github.com/plecos/portaltv/blob/main/docs/EXTENSIONS-QUICKSTART.md">quickstart</a>, then read the <a href="https://github.com/plecos/portaltv/blob/main/docs/EXTENSIONS.md">full contract</a>. To be listed here and in Portal's Browse page, send a pull request to the catalogue repository. The review checklist is in its README.</p>
@@ -93,6 +100,8 @@
 (function () {
   var list = document.getElementById('list'), status = document.getElementById('status'), q = document.getElementById('q');
   var entries = [];
+  // Extensions with a website of their own. Kept here, not in the signed catalog; scripts/render-extensions.py reads this line too.
+  var WEBSITES = {"net.getportaltv.scenic": "https://scenictravel.app/"};
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function safeLink(u) { try { var x = new URL(u); return x.protocol === 'https:' ? x.href : null; } catch (e) { return null; } }
   function card(x) {
@@ -109,6 +118,8 @@
     body.appendChild(el('p', 'desc', x.description));
     if (x.capabilities && x.capabilities.length) body.appendChild(el('p', 'by', 'Asks to: ' + x.capabilities.join(', ')));
     if (x.tags && x.tags.length) body.appendChild(el('p', 'by', 'Tags: ' + x.tags.join(', ')));
+    var site = WEBSITES[x.package];
+    if (site) { var w = el('a', '', 'Website'); w.href = site; w.rel = 'noopener'; body.appendChild(w); body.appendChild(document.createTextNode(' \u00b7 ')); }
     var href = safeLink(x.source);
     if (href) { var a = el('a', '', 'Source'); a.href = href; a.rel = 'noopener'; body.appendChild(a); }
     c.appendChild(body);

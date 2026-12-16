@@ -1,12 +1,14 @@
-# Portal
+# Portal TV
 
-> Portal is a home screen launcher for Android TV and Google TV. It replaces the TV's stock launcher with live video backgrounds, your apps, weather and radar, a screen saver, per-person profiles with kid time limits, and search that can use your own AI server. It has no ads, no tracking and no account. Free for personal and other noncommercial use; source-available under the PolyForm Noncommercial License 1.0.0 (not open source).
+> Portal TV (called Portal in the app) is a home screen launcher for Android TV and Google TV. It replaces the TV's stock launcher with live video backgrounds, your apps, weather and radar, reminders, holiday and birthday videos, a screen saver, per-person profiles with kid time limits, and search that can use your own AI server. It has no ads, no tracking and no account. Free for personal and other noncommercial use; source-available under the PolyForm Noncommercial License 1.0.0 (not open source).
 
 Requires Android 14 or newer. Package name: com.portal.tv.
 
 ## Key pages
 
 - [Website](https://getportaltv.net/): what Portal does, screenshots, install steps and a short FAQ
+- [Replacing the Google TV home screen](https://getportaltv.net/google-tv-launcher.html): setup and switching back
+- [Kids' time limits](https://getportaltv.net/kids-time-limits.html): what kid profiles do and cannot do
 - [Google Play](https://play.google.com/store/apps/details?id=com.portal.tv): install Portal from the Play Store
 - [Portal TV Weather on Google Play](https://play.google.com/store/apps/details?id=net.getportaltv.weather): the weather extension for the Play build of Portal
 - [Latest release](https://github.com/plecos/portaltv/releases/latest): download the signed APK
