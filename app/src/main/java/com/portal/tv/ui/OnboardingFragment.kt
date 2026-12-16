@@ -620,6 +620,7 @@ class OnboardingFragment : Fragment() {
                 answered += Step.EXTENSIONS
                 next()
             } else if (step == Step.READY) {
+                com.portal.tv.support.SupportReminder.stop(requireContext())
                 PlayStore.open(requireContext(), com.portal.tv.BuildConfig.APPLICATION_ID, "Portal")
             } else {
                 LocationPicker.show(this) { answered += Step.LOCATION; render() }

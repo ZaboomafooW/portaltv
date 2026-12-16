@@ -1189,6 +1189,7 @@ class HomeFragment : Fragment() {
 
     override fun onPause() {
         super.onPause()
+        view?.removeCallbacks(supportReminder)
         com.portal.tv.extensions.HostEvents.onItemsChanged = null
         com.portal.tv.extensions.HostEvents.onTilesChanged = null
         com.portal.tv.alerts.SevereAlertService.homeShowing = false
@@ -1203,7 +1204,25 @@ class HomeFragment : Fragment() {
         unwatchNetwork()
     }
 
+    private var reminderDialog: PortalDialog? = null
+
+    /**
+     * The Google Play build's reminder to support Portal, once the home screen has settled. Only for an adult, and never over
+     * the intro, a bedtime lock or another dialog; if it can't show now it is tried the next time home comes back.
+     */
+    private val supportReminder: Runnable = Runnable {
+        val activity = activity ?: return@Runnable
+        val home = view ?: return@Runnable
+        if (!isResumed || !home.hasWindowFocus() || IntroAnimation.current != null) return@Runnable
+        if (home.findViewById<View>(R.id.kid_lock).visibility == View.VISIBLE) return@Runnable
+        if (com.portal.tv.repo.ProfileManager.getActive(activity)?.isKids != false) return@Runnable
+        if (com.portal.tv.support.SupportReminder.isDue(activity)) reminderDialog = SupportDialogs.remind(activity, activity.lifecycleScope)
+    }
+
     override fun onDestroyView() {
+        // Not left over the screen saver, or whatever takes the home screen's place.
+        reminderDialog?.dismiss()
+        reminderDialog = null
         launchAnimation?.cancel()
         launchAnimation = null
         super.onDestroyView()
@@ -1225,6 +1244,7 @@ class HomeFragment : Fragment() {
         refreshExtensionItems()
         // An upgraded Portal explains the weather extension once and asks whether to install it.
         activity?.let { WeatherOffer.checkAndShow(it) }
+        if (com.portal.tv.BuildConfig.PLAY) view?.postDelayed(supportReminder, SUPPORT_REMINDER_DELAY_MS)
         com.portal.tv.extensions.HostEvents.onItemsChanged = { refreshExtensionItems() }
         com.portal.tv.extensions.HostEvents.onTilesChanged = { loadApps() }
         // Once a day, if the person hasn't turned it off, look for a newer version of Portal.
@@ -1269,6 +1289,8 @@ class HomeFragment : Fragment() {
     }
 
     private companion object {
+        /** How long the home screen is left alone before a reminder to support Portal. */
+        const val SUPPORT_REMINDER_DELAY_MS = 4_000L
         const val WEATHER_RETRY_FIRST_MS = 15_000L
         const val WEATHER_RETRY_MAX_MS = 5 * 60 * 1000L
         /** What the intro waits for before it opens: the background showing, and the apps listed. */

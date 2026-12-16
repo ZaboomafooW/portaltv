@@ -7,6 +7,7 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.LifecycleCoroutineScope
+import com.portal.tv.support.SupportReminder
 import com.portal.tv.support.Supporters
 import com.portal.tv.support.Tip
 import com.portal.tv.support.TipResult
@@ -22,7 +23,11 @@ import kotlinx.coroutines.withContext
 object SupportDialogs {
 
     /** Asks Google Play for the prices, then offers the two tips. */
-    fun offer(activity: FragmentActivity, scope: LifecycleCoroutineScope, store: TipStore, onNamed: () -> Unit = {}) {
+    fun offer(
+        activity: FragmentActivity, scope: LifecycleCoroutineScope, store: TipStore, onNamed: () -> Unit = {},
+        /** The store has nothing more to do, for a caller that made one just for this. */
+        onClosed: () -> Unit = {},
+    ) {
         scope.launch {
             val prices = store.prices()
             if (prices.size < Tip.entries.size) {
@@ -31,8 +36,10 @@ object SupportDialogs {
                     .setMessage("Google Play isn't offering tips on this TV right now. Thank you for thinking of it.")
                     .setPositiveButton("OK", null)
                     .show()
+                onClosed()
                 return@launch
             }
+            var chosen = false
             PortalDialog.Builder(activity)
                 .setTitle("Support Portal")
                 .setMessage("Portal is free and stays free. A tip through Google Play helps keep it going, and unlocks nothing.")
@@ -41,15 +48,45 @@ object SupportDialogs {
                     "${prices[Tip.LISTED]}  ·  A tip, with a name you choose on the thank-you page",
                 )) { _, which ->
                     val tip = if (which == 0) Tip.SMALL else Tip.LISTED
-                    scope.launch { handle(activity, store.give(activity, tip), onNamed) }
+                    chosen = true
+                    scope.launch {
+                        handle(activity, store.give(activity, tip), onNamed)
+                        onClosed()
+                    }
                 }
                 .setNegativeButton("Not now", null)
+                .setOnDismissListener { if (!chosen) onClosed() }
                 .show()
         }
     }
 
+    /**
+     * The Google Play build's occasional reminder (see [SupportReminder]). Going back without choosing is "Not now".
+     */
+    fun remind(activity: FragmentActivity, scope: LifecycleCoroutineScope): PortalDialog {
+        // Counted as shown from the start, so leaving Portal with it open doesn't bring it straight back.
+        SupportReminder.later(activity)
+        return PortalDialog.Builder(activity)
+            .setTitle("Enjoying Portal? Help keep it going")
+            .setItems(arrayOf("Rate it on Google Play", "Leave a tip", "Not now", "Don't ask again")) { _, which ->
+                when (which) {
+                    0 -> {
+                        SupportReminder.stop(activity)
+                        PlayStore.open(activity, com.portal.tv.BuildConfig.APPLICATION_ID, "Portal")
+                    }
+                    1 -> {
+                        val store = TipStore(activity)
+                        offer(activity, scope, store, onClosed = store::close)
+                    }
+                    3 -> SupportReminder.stop(activity)
+                }
+            }
+            .show()
+    }
+
     /** Thanks for a tip that has been paid, asking for a name if it was the listed one. */
     fun thank(activity: FragmentActivity, given: TipResult.Given, onNamed: () -> Unit = {}) {
+        SupportReminder.stop(activity)
         if (given.tip.listed) {
             Supporters.rememberUnnamed(activity, given.orderId)
             askName(activity, given.orderId, onNamed)
@@ -65,7 +102,7 @@ object SupportDialogs {
     private fun handle(activity: FragmentActivity, result: TipResult, onNamed: () -> Unit) {
         when (result) {
             is TipResult.Given -> thank(activity, result, onNamed)
-            TipResult.Pending -> PortalDialog.Builder(activity)
+            TipResult.Pending -> PortalDialog.Builder(activity).also { SupportReminder.stop(activity) }
                 .setTitle("Thank you!")
                 .setMessage("Google Play will finish the payment. Portal will say thank you properly when it has gone through.")
                 .setPositiveButton("OK", null)
