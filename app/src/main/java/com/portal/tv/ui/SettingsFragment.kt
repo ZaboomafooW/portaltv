@@ -34,7 +34,7 @@ import com.portal.tv.settings.BirthdayStore
 import com.portal.tv.settings.BackgroundSettings
 import android.util.Log
 
-private const val SUPPORT_URL = "https://buymeacoffee.com/portal.tv"
+internal const val SUPPORT_URL = "https://buymeacoffee.com/portal.tv"
 /** Portal's privacy policy. The Google Play build shows it in About in place of the coffee link, which Play's payment rules make doubtful. */
 private const val PRIVACY_URL = "https://getportaltv.net/privacy.html"
 
