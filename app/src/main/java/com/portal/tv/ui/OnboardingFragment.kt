@@ -15,6 +15,7 @@ import android.speech.SpeechRecognizer
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
@@ -44,6 +45,9 @@ class OnboardingFragment : Fragment() {
     companion object {
         /** How long the words take to fade at the end of setup, before the home screen starts to be built. */
         private const val TEXT_FADE = 350L
+
+        /** The support QR code's side on the last page, in dp (as in the layout). */
+        private const val QR_SIZE = 112
 
         private const val ARG_RERUN = "rerun"
         private const val ARG_READY = "ready"
@@ -189,6 +193,7 @@ class OnboardingFragment : Fragment() {
     private lateinit var title: TextView
     private lateinit var body: TextView
     private lateinit var status: TextView
+    private lateinit var qr: ImageView
     private lateinit var primary: TextView
     private lateinit var secondary: TextView
     private lateinit var dots: LinearLayout
@@ -213,6 +218,7 @@ class OnboardingFragment : Fragment() {
         title = view.findViewById(R.id.onboarding_title)
         body = view.findViewById(R.id.onboarding_body)
         status = view.findViewById(R.id.onboarding_status)
+        qr = view.findViewById(R.id.onboarding_qr)
         primary = view.findViewById(R.id.onboarding_primary)
         secondary = view.findViewById(R.id.onboarding_secondary)
         dots = view.findViewById(R.id.onboarding_dots)
@@ -372,6 +378,10 @@ class OnboardingFragment : Fragment() {
         val numbered = shown.filter { it != Step.WELCOME && it != Step.READY }
         stepText.text = if (step in numbered) "STEP ${numbered.indexOf(step) + 1} OF ${numbered.size}" else ""
         secondary.visibility = View.GONE
+        qr.visibility = View.GONE
+        // The last page needs the room for how to support Portal, and there is nothing left to count.
+        stepText.visibility = if (step == Step.READY) View.GONE else View.VISIBLE
+        dots.visibility = stepText.visibility
         body.textSize = 20f
         body.gravity = android.view.Gravity.CENTER
         val done = isDone(step)
@@ -550,15 +560,28 @@ class OnboardingFragment : Fragment() {
                 }
             }
             Step.READY -> {
-                if (rerun) {
+                val ready = if (rerun) {
                     title.text = "All set"
-                    body.text = "Setup is finished. You can run it again from Settings, System."
                     primary.text = "Done"
+                    "Setup is finished. You can run it again from Settings, System."
                 } else {
                     val name = com.portal.tv.repo.ProfileManager.getActive(requireContext())?.name
                     title.text = "You're all set"
-                    body.text = if (name != null) "Welcome, $name. Portal is ready." else "Portal is ready."
                     primary.text = "Finish"
+                    if (name != null) "Welcome, $name. Portal is ready." else "Portal is ready."
+                }
+                // The last thing setup says is how to support Portal. The GitHub build shows the coffee link to scan; the
+                // Google Play build may not point at outside payments, so it opens Portal's Google Play page.
+                if (com.portal.tv.BuildConfig.PLAY) {
+                    body.text = "$ready\nPortal is free. If you like it, you can support it: leave a rating on its Google " +
+                        "Play page, or a tip from Settings, About."
+                    secondary.text = "Open Google Play"
+                    secondary.visibility = View.VISIBLE
+                } else {
+                    body.text = "$ready\nPortal is free. If you like it, scan the code to buy me a coffee."
+                    val size = (QR_SIZE * resources.displayMetrics.density).toInt()
+                    qr.setImageBitmap(QrCode.bitmap(SUPPORT_URL, size))
+                    qr.visibility = View.VISIBLE
                 }
             }
         }
@@ -596,6 +619,8 @@ class OnboardingFragment : Fragment() {
             } else if (step == Step.EXTENSIONS) {
                 answered += Step.EXTENSIONS
                 next()
+            } else if (step == Step.READY) {
+                PlayStore.open(requireContext(), com.portal.tv.BuildConfig.APPLICATION_ID, "Portal")
             } else {
                 LocationPicker.show(this) { answered += Step.LOCATION; render() }
             }
