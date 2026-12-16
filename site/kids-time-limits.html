@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kids' time limits and bedtime on Google TV | Portal TV</title>
+<meta name="description" content="Kid profiles in the Portal TV launcher for Google TV and Android TV: allowed apps only, a daily time limit, a bedtime and a parent PIN, plus what the limits cannot do.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#120d0a">
+<link rel="canonical" href="https://getportaltv.net/kids-time-limits.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Portal TV">
+<meta property="og:title" content="Kids' time limits and bedtime on Google TV | Portal TV">
+<meta property="og:description" content="Kid profiles in the Portal TV launcher for Google TV and Android TV: allowed apps only, a daily time limit, a bedtime and a parent PIN, plus what the limits cannot do.">
+<meta property="og:url" content="https://getportaltv.net/kids-time-limits.html">
+<meta property="og:image" content="https://getportaltv.net/img/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<style>
+  /* Same type and colours as the home page: Inter, self-hosted, and the warm dark of a room with the TV on. */
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin.woff2") format("woff2"); font-weight: 300 750; font-display: swap; }
+  :root {
+    --room: #120d0a; --room-raised: #1c140f; --paper: #fbf4ea; --ash: #cfc1b3; --ember: #f4a15d;
+    --glass: rgba(20, 13, 9, .6); --gutter: clamp(20px, 5vw, 72px);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--room); color: var(--paper); font: 400 18px/1.65 "Inter", system-ui, sans-serif; font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; }
+  a { color: var(--ember); text-underline-offset: .2em; }
+  a:hover { color: var(--paper); }
+  :focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; border-radius: 6px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px var(--gutter); }
+  .brand { display: flex; align-items: center; gap: 12px; color: var(--paper); text-decoration: none; font-weight: 700; font-size: 21px; letter-spacing: -.01em; }
+  .brand img { width: 34px; height: 34px; border-radius: 10px; }
+  header nav { display: flex; gap: 6px; padding: 6px; background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 999px; }
+  header nav a { color: var(--paper); text-decoration: none; font-size: 16px; font-weight: 550; padding: 8px 16px; border-radius: 999px; }
+  header nav a:hover { background: rgba(255, 255, 255, .16); }
+
+  main { padding: clamp(40px, 6vw, 88px) var(--gutter) 0; max-width: 54em; }
+  h1 { margin: 0 0 12px; font-size: clamp(38px, 5vw, 60px); line-height: 1.04; font-weight: 750; letter-spacing: -.03em; }
+  .date { color: var(--ash); margin: 0 0 28px; }
+  h2 { margin: 56px 0 10px; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+  p, li { color: var(--ash); }
+  strong { color: var(--paper); font-weight: 650; }
+  ul { padding-left: 1.2em; }
+  li { margin: 8px 0; }
+
+  /* The short version is what most people read, so it is a panel, like the notes on the other pages. */
+  .summary { padding: clamp(20px, 2.6vw, 32px); background: var(--glass); border: 1px solid rgba(255, 255, 255, .16); border-radius: 28px; }
+  .summary p { margin: 0; color: var(--paper); }
+  .summary ul { margin: 12px 0 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 0; font-size: 16.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+  th { color: var(--paper); font-weight: 650; }
+  td { color: var(--ash); }
+  td:first-child { color: var(--paper); font-weight: 550; width: 28%; }
+
+  footer { margin-top: clamp(80px, 11vw, 150px); padding: 32px var(--gutter) 48px; color: var(--ash); font-size: 15.5px; border-top: 1px solid rgba(255, 255, 255, .1); }
+  footer a { color: var(--ash); }
+  footer a:hover { color: var(--paper); }
+  @media (max-width: 760px) {
+    header nav { display: none; }
+    table, tbody, tr, td, th { display: block; }
+    thead { display: none; }
+    td { padding: 4px 0; border: 0; }
+    tr { padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+    td:first-child { width: auto; }
+  }
+  main img { display: block; max-width: 100%; height: auto; border-radius: 14px; margin: 28px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="img/icon.png" width="34" height="34" alt="">Portal</a>
+  <nav aria-label="Main">
+    <a href="./">Home</a>
+    <a href="extensions/">Extensions</a>
+    <a href="https://github.com/plecos/portaltv">GitHub</a>
+  </nav>
+</header>
+<main>
+<h1>Kids' time limits on Google TV</h1>
+<p>Google TV has its own kids profiles. Portal TV, a free launcher for Google TV and Android TV, offers another way: kid profiles that live in the home screen itself, on a TV running Android 14 or newer.</p>
+<img src="img/profiles.jpg" width="1280" height="720" alt="The Who's watching screen with three profiles, one of them for a kid.">
+
+<h2>What a kid profile does</h2>
+<ul>
+  <li>Shows only the apps a parent allows.</li>
+  <li>Has a daily time limit and a bedtime.</li>
+  <li>Shows the time left now and then once two hours or less remain, then counts down the last minute.</li>
+  <li>Locks the screen when time is up.</li>
+  <li>Needs the parent PIN to leave the profile.</li>
+</ul>
+
+<h2>Set one up</h2>
+<ol>
+  <li><a href="https://play.google.com/store/apps/details?id=com.portal.tv">Install Portal TV</a> and <a href="google-tv-launcher.html">make it your home screen</a>.</li>
+  <li>Set a parent PIN in Settings, Family.</li>
+  <li>Make a kid profile, choose its apps, and set its daily limit and bedtime.</li>
+</ol>
+
+<h2>What the limits can't do</h2>
+<p>Time limits count only apps opened from Portal. Opening an app by voice through the TV's assistant bypasses them. Portal also can't force-close an app that is already running; it sends the child back to Portal and asks the app to pause.</p>
+<p>Portal's kid profiles are separate from the TV's Google profiles.</p>
+</main>
+<footer><a href="./">Back to Portal</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
+</body>
+</html>

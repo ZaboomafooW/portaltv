@@ -5,7 +5,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'scripts/render-extensions.py', '.github/workflows/pages.yml']
   workflow_dispatch:   # the Run workflow button
 
 permissions:
@@ -25,6 +25,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+
+      # The extension list as HTML, for crawlers that run no scripts.
+      - run: python3 scripts/render-extensions.py
 
       - uses: actions/configure-pages@v6
 
