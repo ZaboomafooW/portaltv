@@ -7,12 +7,13 @@ again from catalog.json. Nothing it writes is committed.
 import html
 import json
 import pathlib
+import re
 
 SITE = pathlib.Path(__file__).resolve().parent.parent / "site" / "extensions"
 MARK = "<!-- extensions -->"
 
 
-def card(x):
+def card(x, websites):
     e = lambda s: html.escape(str(s))
     out = ['<article class="ext">']
     icon = x.get("icon", "")
@@ -25,6 +26,9 @@ def card(x):
     for label, key in (("Asks to", "capabilities"), ("Tags", "tags")):
         if x.get(key):
             out.append(f'<p class="by">{label}: {e(", ".join(x[key]))}</p>')
+    website = websites.get(x.get("package"))
+    if website:
+        out.append(f'<a href="{e(website)}" rel="noopener">Website</a> &middot; ')
     if str(x.get("source", "")).startswith("https://"):
         out.append(f'<a href="{e(x["source"])}" rel="noopener">Source</a>')
     out.append("</div></article>")
@@ -40,7 +44,8 @@ def main():
     text = page.read_text(encoding="utf-8")
     if MARK not in text:
         raise SystemExit(f"{page}: no {MARK} marker")
-    text = text.replace(MARK, "\n".join(card(x) for x in listed))
+    websites = json.loads(re.search(r"var WEBSITES = (\{.*?\});", text).group(1))
+    text = text.replace(MARK, "\n".join(card(x, websites) for x in listed))
     text = text.replace("Loading the list…", f"{len(listed)} listed")
     page.write_text(text, encoding="utf-8")
     print(f"rendered {len(listed)} extensions")

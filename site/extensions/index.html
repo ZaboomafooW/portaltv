@@ -100,6 +100,8 @@
 (function () {
   var list = document.getElementById('list'), status = document.getElementById('status'), q = document.getElementById('q');
   var entries = [];
+  // Extensions with a website of their own. Kept here, not in the signed catalog; scripts/render-extensions.py reads this line too.
+  var WEBSITES = {"net.getportaltv.scenic": "https://scenictravel.app/"};
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function safeLink(u) { try { var x = new URL(u); return x.protocol === 'https:' ? x.href : null; } catch (e) { return null; } }
   function card(x) {
@@ -116,6 +118,8 @@
     body.appendChild(el('p', 'desc', x.description));
     if (x.capabilities && x.capabilities.length) body.appendChild(el('p', 'by', 'Asks to: ' + x.capabilities.join(', ')));
     if (x.tags && x.tags.length) body.appendChild(el('p', 'by', 'Tags: ' + x.tags.join(', ')));
+    var site = WEBSITES[x.package];
+    if (site) { var w = el('a', '', 'Website'); w.href = site; w.rel = 'noopener'; body.appendChild(w); body.appendChild(document.createTextNode(' \u00b7 ')); }
     var href = safeLink(x.source);
     if (href) { var a = el('a', '', 'Source'); a.href = href; a.rel = 'noopener'; body.appendChild(a); }
     c.appendChild(body);
