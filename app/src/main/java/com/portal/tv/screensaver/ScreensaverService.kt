@@ -5,7 +5,7 @@ import android.service.dreams.DreamService
 /**
  * Registers Portal as a system screen saver, so it also runs when other apps are open. The user
  * picks it in the TV's Settings → Device Preferences → Screen saver; the system decides when to
- * start it, and it ends on any key press except left and right when an extension draws it and asked for them.
+ * start it, and it ends on any key press except the direction keys when an extension draws it and asked for them.
  */
 class ScreensaverService : DreamService() {
 
@@ -13,7 +13,7 @@ class ScreensaverService : DreamService() {
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        // When an extension draws the screen saver, it is interactive, so Portal sees the keys itself: left and right can go to the
+        // When an extension draws the screen saver, it is interactive, so Portal sees the keys itself: the direction keys can go to the
         // extension if it asked for them, and every other key (and a touch or mouse) ends it here, as the system does when it is
         // not interactive. With videos or shaders nothing changes: the system ends it on any input.
         val extension = ScreensaverSettings.look(this) == ScreensaverSettings.LOOK_EXTENSION

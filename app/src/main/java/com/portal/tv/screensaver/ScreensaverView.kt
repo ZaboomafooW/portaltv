@@ -234,7 +234,7 @@ class ScreensaverView(context: Context) : FrameLayout(context) {
     }
 
     /**
-     * Passes a left or right press to the extension drawing this screen saver, if it asked for them. True means it was used, so
+     * Passes a direction press to the extension drawing this screen saver, if it asked for them. True means it was used, so
      * the screen saver stays; false means the key should wake the TV as usual.
      */
     fun handleKey(keyCode: Int): Boolean = extensionView?.sendKey(keyCode) == true

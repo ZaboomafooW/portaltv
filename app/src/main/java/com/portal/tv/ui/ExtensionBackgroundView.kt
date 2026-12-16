@@ -39,7 +39,7 @@ class ExtensionBackgroundView(context: Context, private val followsProfile: Bool
     private var service: Messenger? = null
     private var shown: SurfaceControlViewHost.SurfacePackage? = null
     private var running = false
-    /** Whether the extension asked for left and right presses (and Portal found it still allowed to draw). */
+    /** Whether the extension asked for direction presses (and Portal found it still allowed to draw). */
     private var acceptsKeys = false
 
     /** Runs when the first picture from the extension is showing. */
@@ -130,8 +130,8 @@ class ExtensionBackgroundView(context: Context, private val followsProfile: Bool
     }
 
     /**
-     * Passes a remote key to the extension if it asked for it, is showing a picture, and the key is one Portal forwards (left or
-     * right). Returns whether it was passed on; if not, the caller treats the key as it always did (it wakes the TV).
+     * Passes a remote key to the extension if it asked for it, is showing a picture, and the key is one Portal forwards (a
+     * direction). Returns whether it was passed on; if not, the caller treats the key as it always did (it wakes the TV).
      */
     fun sendKey(keyCode: Int): Boolean {
         val messenger = service ?: return false

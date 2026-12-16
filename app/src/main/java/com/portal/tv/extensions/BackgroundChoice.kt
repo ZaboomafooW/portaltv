@@ -13,7 +13,7 @@ object BackgroundProtocol {
     const val MSG_STOP = 3
     /**
      * Portal to the extension: a key was pressed on the remote while this is the screen saver. Carries [KEY_CODE]. Only sent to an
-     * extension that declared `screenSaverKeys="true"` on its `<background>`, and only for the keys in [forwards] (left and right);
+     * extension that declared `screenSaverKeys="true"` on its `<background>`, and only for the keys in [forwards] (up, down, left and right);
      * any other key still wakes the TV, so an extension can never trap someone in the screen saver.
      */
     const val MSG_KEY = 4
@@ -27,8 +27,8 @@ object BackgroundProtocol {
     /** An Android key code (see [android.view.KeyEvent]). */
     const val KEY_CODE = "key_code"
 
-    /** The only keys Portal passes on to an extension during the screen saver: DPAD left and right. */
-    fun forwards(keyCode: Int): Boolean = keyCode == 21 || keyCode == 22
+    /** The only keys Portal passes on to an extension during the screen saver: DPAD up (19), down (20), left (21) and right (22). */
+    fun forwards(keyCode: Int): Boolean = keyCode in 19..22
 
     /** Largest picture Portal asks for, in pixels, whatever the screen is. */
     const val MAX_WIDTH = 1920

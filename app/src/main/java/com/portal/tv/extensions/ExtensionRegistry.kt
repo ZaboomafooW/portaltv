@@ -38,7 +38,7 @@ data class Extension(
     val weatherPage: String? = null
 ) {
     val manifest: ExtensionManifest? get() = (parsed as? ManifestParser.Result.Ok)?.manifest
-    /** Whether its background may be sent left and right presses during the screen saver: it asked, and its background can be used. */
+    /** Whether its background may be sent direction presses during the screen saver: it asked, and its background can be used. */
     val backgroundKeys: Boolean get() = backgroundService != null && manifest?.backgroundKeys == true
     /**
      * What it is called: its own name, or, if its extension file isn't usable, its app's label, unless that too would pass
