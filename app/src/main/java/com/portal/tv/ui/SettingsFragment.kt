@@ -106,11 +106,14 @@ class SettingsFragment : Fragment() {
         setupPin(view)
         setupSystemSettings(view)
         setupAbout(view)
-        // Google Play updates the Play build, so it has no GitHub updates to offer.
+        // Google Play updates the Play build itself, so it only says whether Google Play has a newer version, and only when
+        // Google Play is what installed it.
         if (com.portal.tv.BuildConfig.PLAY) {
-            view.findViewById<View>(R.id.update_group).visibility = View.GONE
-            // Without the updates above it, System starts with this button, so it needs no gap of its own.
-            (view.findViewById<View>(R.id.opt_system_settings).layoutParams as ViewGroup.MarginLayoutParams).topMargin = 0
+            if (com.portal.tv.update.PlayUpdateSource.installedFromPlay(requireContext())) setupPlayUpdates(view) else {
+                view.findViewById<View>(R.id.update_group).visibility = View.GONE
+                // Without the updates above it, System starts with this button, so it needs no gap of its own.
+                (view.findViewById<View>(R.id.opt_system_settings).layoutParams as ViewGroup.MarginLayoutParams).topMargin = 0
+            }
         } else setupUpdates(view)
         setupProfileHints(view)
         setupAppManagement(view)
@@ -955,7 +958,7 @@ class SettingsFragment : Fragment() {
                 birthdays + " · PIN " + if (ParentPin.isSet(context)) "set" else "not set"
             },
             Category(R.id.cat_system, R.id.page_system) {
-                if (!com.portal.tv.BuildConfig.PLAY && com.portal.tv.update.Updates.updateAvailable(context, com.portal.tv.BuildConfig.VERSION_NAME)) "Update available" else ""
+                if (portalUpdateAvailable(context)) "Update available" else ""
             }
         )
         // A kid gets only what is theirs to choose: the background, how the apps are laid out, and
@@ -1909,20 +1912,71 @@ class SettingsFragment : Fragment() {
         restyle()
     }
 
+    /** Whether the last check found a newer Portal: on GitHub's releases, or (in the Google Play build) on Google Play. */
+    private fun portalUpdateAvailable(context: android.content.Context): Boolean =
+        if (com.portal.tv.BuildConfig.PLAY) {
+            com.portal.tv.update.PlayUpdates.updateAvailable(context, com.portal.tv.BuildConfig.VERSION_CODE)
+        } else com.portal.tv.update.Updates.updateAvailable(context, com.portal.tv.BuildConfig.VERSION_NAME)
+
     /**
-     * Updates: ask GitHub for the newest release, say what's new, and download and install it. The check runs by itself
-     * when Settings opens, at most every few hours; the download and install only when the person asks.
+     * Updates in the Google Play build: ask Google Play whether it has a newer Portal, by itself when Settings opens (at most
+     * every few hours, plus the daily one on the home screen) and when the person asks. Installing is Google Play's: the
+     * button opens Portal's page there.
      */
-    private fun setupUpdates(view: View) {
+    private fun setupPlayUpdates(view: View) {
         val context = requireContext()
         val app = context.applicationContext
-        val installed = com.portal.tv.BuildConfig.VERSION_NAME
+        val installedCode = com.portal.tv.BuildConfig.VERSION_CODE
         val status = view.findViewById<TextView>(R.id.update_status)
         val check = view.findViewById<TextView>(R.id.opt_update_check)
-        val notes = view.findViewById<TextView>(R.id.opt_update_notes)
         val install = view.findViewById<TextView>(R.id.opt_update_install)
+        view.findViewById<View>(R.id.opt_update_notes).visibility = View.GONE
+        view.findViewById<TextView>(R.id.update_auto_hint).text =
+            "Once a day Portal asks Google Play whether there is a newer version, and shows an Update button on the home screen if there is. Google Play does the updating."
+        setupAutoCheckTiles(view)
+        install.text = "Update on Google Play"
         var busy = false
 
+        fun refresh(message: String? = null) {
+            val available = com.portal.tv.update.PlayUpdates.updateAvailable(app, installedCode)
+            install.visibility = if (available) View.VISIBLE else View.GONE
+            val installed = com.portal.tv.BuildConfig.VERSION_NAME
+            val checked = com.portal.tv.update.PlayUpdates.lastCheckedAt(app)
+            status.text = message ?: when {
+                available -> "A newer version is on Google Play. You have $installed."
+                checked == 0L -> "You have version $installed."
+                else -> "Version $installed is up to date. Checked " +
+                    android.text.format.DateUtils.getRelativeTimeSpanString(
+                        checked, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS
+                    ).toString().lowercase() + "."
+            }
+        }
+        refresh()
+
+        fun check(manual: Boolean) {
+            if (busy) return
+            busy = true
+            if (manual) refresh("Checking Google Play…")
+            viewLifecycleOwner.lifecycleScope.launch {
+                val result = runCatching { com.portal.tv.update.PlayUpdates.check(app) }
+                busy = false
+                // A failed check leaves the last answer alone.
+                result.onSuccess { refresh() }
+                    .onFailure { refresh(if (manual) "Couldn't ask Google Play. Try again, or open Portal's page there." else null) }
+                if (manual && result.isFailure) install.visibility = View.VISIBLE
+            }
+        }
+        check.setOnClickListener { check(manual = true) }
+        install.setOnClickListener { PlayStore.open(context, context.packageName, "Portal") }
+        if (com.portal.tv.update.UpdateChecks.enabled(app) &&
+            System.currentTimeMillis() - com.portal.tv.update.PlayUpdates.lastCheckedAt(app) > 6 * 60 * 60 * 1000L
+        ) check(manual = false)
+    }
+
+    /** The "Check automatically" On / Off choice, which both kinds of update share. */
+    private fun setupAutoCheckTiles(view: View) {
+        val context = requireContext()
+        val app = context.applicationContext
         // Check automatically: On or Off.
         val dp = resources.displayMetrics.density
         val autoRow = view.findViewById<android.widget.LinearLayout>(R.id.update_auto_row)
@@ -1951,6 +2005,23 @@ class SettingsFragment : Fragment() {
             tile.setOnClickListener { com.portal.tv.update.UpdateChecks.setEnabled(app, value); styleAuto() }
         }
         styleAuto()
+    }
+
+    /**
+     * Updates: ask GitHub for the newest release, say what's new, and download and install it. The check runs by itself
+     * when Settings opens, at most every few hours; the download and install only when the person asks.
+     */
+    private fun setupUpdates(view: View) {
+        val context = requireContext()
+        val app = context.applicationContext
+        val installed = com.portal.tv.BuildConfig.VERSION_NAME
+        val status = view.findViewById<TextView>(R.id.update_status)
+        val check = view.findViewById<TextView>(R.id.opt_update_check)
+        val notes = view.findViewById<TextView>(R.id.opt_update_notes)
+        val install = view.findViewById<TextView>(R.id.opt_update_install)
+        var busy = false
+
+        setupAutoCheckTiles(view)
 
         fun refresh(message: String? = null) {
             val release = com.portal.tv.update.Updates.lastRelease(app)

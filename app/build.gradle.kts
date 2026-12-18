@@ -159,6 +159,8 @@ dependencies {
     implementation("org.bouncycastle:bcprov-jdk15to18:1.85")
     // Tips through Google Play, in the Google Play build only (the GitHub build isn't on Google Play and has no billing).
     "playImplementation"("com.android.billingclient:billing:9.1.0")
+    // Asks Google Play whether a newer Portal is on offer (Google Play build only); the update itself stays Google Play's.
+    "playImplementation"("com.google.android.play:app-update-ktx:2.1.0")
     testImplementation(libs.junit)
     testImplementation("org.json:json:20260814")  // the real org.json, since android.jar's is a stub in unit tests
     androidTestImplementation(libs.androidx.espresso.core)

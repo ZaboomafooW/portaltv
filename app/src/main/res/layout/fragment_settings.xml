@@ -2682,7 +2682,7 @@
                     android:textColor="@color/text_primary"
                     android:layout_marginBottom="24dp" />
 
-            <!-- Updates from GitHub. The Google Play build hides this: Play updates Portal there. -->
+            <!-- Updates: from GitHub, or in the Google Play build from Google Play (it only says so and opens Play). -->
             <LinearLayout
                 android:id="@+id/update_group"
                 android:layout_width="match_parent"
@@ -2771,6 +2771,7 @@
                     android:orientation="horizontal" />
 
                 <TextView
+                    android:id="@+id/update_auto_hint"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"

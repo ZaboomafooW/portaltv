@@ -1,13 +1,14 @@
 package com.portal.tv.update
 
 import android.content.Context
+import com.portal.tv.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The daily look for a new version. When Portal's home screen comes up and a check is due, it asks GitHub once; the
- * result is kept, and the home screen shows an Update button if there is a newer version. It never downloads or
- * installs on its own. The person can turn it off in Settings, System, Updates.
+ * The daily look for a new version. When Portal's home screen comes up and a check is due, it asks GitHub once (or, in the
+ * Google Play build, Google Play); the result is kept, and the home screen shows an Update button if there is a newer
+ * version. It never downloads or installs on its own. The person can turn it off in Settings, System, Updates.
  */
 object UpdateChecks {
     private const val PREFS = "portal_updates"
@@ -29,10 +30,21 @@ object UpdateChecks {
     internal fun isDue(enabled: Boolean, checkedAt: Long, attemptedAt: Long, now: Long): Boolean =
         enabled && now - checkedAt >= DAY_MS && now - attemptedAt >= RETRY_MS
 
-    /** Checks now if one is due. Returns true if it asked GitHub. Quiet about failures: the next one is soon enough. */
+    /** Whether a check is due now, going by whichever source this build asks. */
+    fun due(context: Context, now: Long = System.currentTimeMillis()): Boolean = when {
+        !BuildConfig.PLAY -> isDue(enabled(context), Updates.lastCheckedAt(context), Updates.lastAttemptAt(context), now)
+        !PlayUpdateSource.installedFromPlay(context) -> false
+        else -> isDue(enabled(context), PlayUpdates.lastCheckedAt(context), PlayUpdates.lastAttemptAt(context), now)
+    }
+
+    /** Checks now if one is due. Returns true if it asked. Quiet about failures: the next one is soon enough. */
     suspend fun checkIfDue(context: Context, now: Long = System.currentTimeMillis()): Boolean {
         val app = context.applicationContext
-        if (!isDue(enabled(app), Updates.lastCheckedAt(app), Updates.lastAttemptAt(app), now)) return false
+        if (!due(app, now)) return false
+        if (BuildConfig.PLAY) {
+            runCatching { PlayUpdates.check(app, now) }
+            return true
+        }
         Updates.markAttempt(app, now)
         runCatching { withContext(Dispatchers.IO) { UpdateClient.latest(app) } }
             .onSuccess { Updates.saveCheck(app, it, now) }
