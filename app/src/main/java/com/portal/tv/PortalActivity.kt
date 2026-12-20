@@ -1,10 +1,23 @@
 package com.portal.tv
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
 import android.view.KeyEvent
+import android.view.View
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import com.portal.tv.kids.KidsMonitorService
+import com.portal.tv.repo.KidsSchedule
+import com.portal.tv.repo.Onboarding
+import com.portal.tv.repo.ParentUnlock
 import com.portal.tv.repo.ProfileCode
 import com.portal.tv.repo.ProfileManager
 import com.portal.tv.screensaver.ScreensaverFragment
@@ -20,16 +33,53 @@ class PortalActivity : FragmentActivity() {
     private val idleHandler = Handler(Looper.getMainLooper())
     private val idleRunnable = Runnable { onIdle() }
 
+    private val standbyPrefs get() = getSharedPreferences("portal_viewing_session", MODE_PRIVATE)
+    private var restartingForStandby = false
+
+    private val standbyReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (!Onboarding.isDone(this@PortalActivity)) return
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> {
+                    standbyPrefs.edit().putBoolean(STANDBY_PENDING, true).commit()
+                    ParentUnlock.clear()
+                }
+                Intent.ACTION_SCREEN_ON -> {
+                    if (!needsStandbyPicker()) return
+                    if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        restartForStandby()
+                    } else if (Settings.canDrawOverlays(this@PortalActivity) &&
+                        packageManager.resolveActivity(
+                            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+                            PackageManager.MATCH_DEFAULT_ONLY
+                        )?.activityInfo?.packageName == packageName
+                    ) {
+                        runCatching {
+                            startActivity(Intent(this@PortalActivity, PortalActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                    Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        val afterStandby = needsStandbyPicker()
+        super.onCreate(if (afterStandby) null else savedInstanceState)
         setContentView(R.layout.activity_portal)
+        registerReceiver(standbyReceiver, IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+        }, Context.RECEIVER_NOT_EXPORTED)
         // Tidy up after updates that took videos out of the app, without slowing the start.
         kotlin.concurrent.thread(name = "video-tidy") {
             com.portal.tv.background.BackgroundRepository.removeStaleCopies(applicationContext)
             com.portal.tv.video.DownloadedVideos.repairAll(applicationContext)
         }
 
-        if (savedInstanceState == null) {
+        if (savedInstanceState == null || afterStandby) {
             // Portal is starting afresh, so a parent's "skip bedtime tonight" from before no longer applies.
             com.portal.tv.repo.KidsSchedule.endBedtimeSkips(this)
             // Nothing works without a profile, so start by picking or creating one. A profile with
@@ -37,19 +87,53 @@ class PortalActivity : FragmentActivity() {
             com.portal.tv.repo.Onboarding.migrate(this)
             val onboarding = !com.portal.tv.repo.Onboarding.isDone(this)
             val active = ProfileManager.getActive(this)
-            val toPicker = active == null || ProfileCode.isSet(this, active.id)
+            val toPicker = afterStandby || active == null || ProfileCode.isSet(this, active.id)
             val first = when {
                 onboarding -> OnboardingFragment.forFirstRun()
                 toPicker -> ProfilePickerFragment.forLaunch()
                 else -> HomeFragment()
             }
+            if (afterStandby) {
+                KidsMonitorService.stop(this)
+                KidsSchedule.endSession(this)
+            }
             supportFragmentManager.beginTransaction()
-                .replace(R.id.container, first)
+                .replace(R.id.container, first, STANDBY_PICKER.takeIf { afterStandby })
                 .commit()
             // A fresh start gets the ring intro, laid over whichever screen comes first. The setup has
             // no use for it: it is the first thing a new TV shows.
-            if (!onboarding) IntroAnimation.play(findViewById(android.R.id.content), expectHome = !toPicker)
+            if (!onboarding && !afterStandby) IntroAnimation.play(findViewById(android.R.id.content), expectHome = !toPicker)
         }
+    }
+
+    private fun needsStandbyPicker(): Boolean =
+        standbyPrefs.getBoolean(STANDBY_PENDING, false) &&
+            getSystemService(PowerManager::class.java).isInteractive && Onboarding.isDone(this)
+
+    private fun restartForStandby() {
+        if (restartingForStandby) return
+        restartingForStandby = true
+        IntroAnimation.current?.skip()
+        findViewById<View>(R.id.container).visibility = View.INVISIBLE
+        recreate()
+    }
+
+    override fun onResumeFragments() {
+        super.onResumeFragments()
+        if (needsStandbyPicker() && supportFragmentManager.findFragmentByTag(STANDBY_PICKER) == null) {
+            restartForStandby()
+        }
+    }
+
+    internal fun finishStandbySelection() {
+        if (getSystemService(PowerManager::class.java).isInteractive && !restartingForStandby) {
+            standbyPrefs.edit().remove(STANDBY_PENDING).apply()
+        }
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(standbyReceiver)
+        super.onDestroy()
     }
 
     // ---------- Screen saver ----------
@@ -169,5 +253,9 @@ class PortalActivity : FragmentActivity() {
             .replace(R.id.container, ScreensaverFragment())
             .addToBackStack("screensaver")
             .commit()
+    }
+    companion object {
+        private const val STANDBY_PENDING = "standby_selection_required"
+        internal const val STANDBY_PICKER = "standby_picker"
     }
 }

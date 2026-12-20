@@ -21,10 +21,12 @@ import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.doOnNextLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.portal.tv.PortalActivity
 import com.portal.tv.R
 import com.portal.tv.auth.GoogleDeviceAuth
 import com.portal.tv.data.AppInfo
@@ -138,6 +140,23 @@ class ProfilePickerFragment : Fragment() {
         }
     }
 
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        // The active ring marks the last-used profile, but it doesn't give the tile D-pad focus.
+        // Wait until RecyclerView has laid out the actual tile, including after restoring view state.
+        val activeId = ProfileManager.getActiveId(requireContext())
+        val position = ProfileManager.getAll(requireContext()).indexOfFirst { it.id == activeId }
+            .coerceAtLeast(0) // First profile, or Add New if none exist.
+        val recycler = profilesRecycler
+        val adapter = recycler.adapter
+        recycler.scrollToPosition(position)
+        recycler.doOnNextLayout {
+            if (recycler.adapter === adapter) {
+                recycler.findViewHolderForAdapterPosition(position)?.itemView?.requestFocus()
+            }
+        }
+    }
+
     private fun render() {
         val profiles = ProfileManager.getAll(requireContext())
         profilesRecycler.adapter = ProfileAdapter(
@@ -172,6 +191,7 @@ class ProfilePickerFragment : Fragment() {
 
     private fun activate(profile: Profile) {
         ProfileManager.setActive(requireContext(), profile.id)
+        if (tag == PortalActivity.STANDBY_PICKER) (activity as? PortalActivity)?.finishStandbySelection()
         if (isOnboarding) {
             // The setup has one more page to show before the profile opens.
             parentFragmentManager.beginTransaction()
